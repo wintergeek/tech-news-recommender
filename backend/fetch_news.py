@@ -107,6 +107,95 @@ def fetch_tech_news():
                     "y combinator"
                 ]
 
+                tech_categories = {
+                    "AI & ML": [
+                        "ai",
+                        "artificial intelligence",
+                        "machine learning",
+                        "llm",
+                        "openai",
+                        "chatgpt",
+                        "claude",
+                        "gemini"
+                    ],
+
+                    "Software Engineering": [
+                        "software",
+                        "developer",
+                        "programming",
+                        "github",
+                        "coding"
+                    ],
+
+                    "Cybersecurity": [
+                        "cybersecurity",
+                        "security",
+                        "hacker",
+                        "malware",
+                        "ransomware"
+                    ],
+
+                    "Cloud": [
+                        "cloud",
+                        "aws",
+                        "azure",
+                        "google cloud",
+                        "kubernetes"
+                    ],
+
+                    "Startups": [
+                        "startup",
+                        "funding",
+                        "y combinator",
+                        "venture capital"
+                    ],
+
+                    "Hardware": [
+                        "nvidia",
+                        "gpu",
+                        "chip",
+                        "processor",
+                        "intel",
+                        "amd"
+                    ],
+
+                    "Apple": [
+                        "apple",
+                        "iphone",
+                        "ipad",
+                        "macbook"
+                    ],
+
+                    "Google": [
+                        "google",
+                        "android",
+                        "pixel"
+                    ],
+
+                    "Microsoft": [
+                        "microsoft",
+                        "windows",
+                        "copilot"
+                    ],
+
+                    "Meta": [
+                        "meta",
+                        "facebook",
+                        "instagram"
+                    ],
+
+                    "Amazon": [
+                        "amazon",
+                        "aws"
+                    ],
+
+                    "Open Source": [
+                        "open source",
+                        "linux",
+                        "github"
+                    ]
+                }
+
                 # print(article.get("title"))
 
                 matched_keywords = [
@@ -115,15 +204,54 @@ def fetch_tech_news():
                     if keyword in combined_text
                 ]
 
+                matched_tags = []
+
+                for category, words in tech_categories.items():
+
+                    if any(word in combined_text for word in words):
+
+                        matched_tags.append(category)
+
                 if len(matched_keywords) >= 1:
+
+                    if matched_tags:
+                        topic = matched_tags[0]
+                    else:
+                        topic = "Research"
+                        
+                    print(article.get("title"))
+                    
+                    print("Matched:", matched_keywords)
+                    print("Topic:", topic)
+                    print("----------------")
+
+# -------------------------------------------------------
+                    print("CONTENT:")
+                    print(article.get("content"))
+                    print("=" * 80)
+# -------------------------------------------------------
+
+                    display_tags = []
+
+                    for tag in matched_tags:
+
+                        if tag == "AI & ML":
+
+                            display_tags.extend(["AI", "ML"])
+
+                        else:
+
+                            display_tags.append(tag)
 
                     news_data.append({
                         "title": article.get("title"),
                         "description": article.get("description"),
                         "content": article.get("content"),
-                        "source": article.get("source_id"),
+                        "source": article.get("source_name"),
+                        "publishedAt": article.get("pubDate"),
                         "link": article.get("link"),
-                        "keywords": article.get("keywords")
+                        "tags": display_tags,
+                        "topic": topic
                     })
 
     df = pd.DataFrame(news_data)

@@ -15,7 +15,17 @@ def recommend_articles(df, selected_article):
 
     similarity_matrix = cosine_similarity(tfidf_matrix)
 
-    article_index = df[df["title"] == selected_article].index[0]
+    print("Selected article:")
+    print(selected_article)
+
+    matching_articles = df[
+        df["title"] == selected_article
+    ]
+
+    if matching_articles.empty:
+        return []
+
+    article_index = matching_articles.index[0]
 
     similarity_scores = list(enumerate(similarity_matrix[article_index]))
 
@@ -32,6 +42,7 @@ def recommend_articles(df, selected_article):
         recommended_articles.append({
             "title": df.iloc[i[0]]["title"],
             "description": df.iloc[i[0]]["description"],
+            "content": df.iloc[i[0]]["content"],
             "source": df.iloc[i[0]]["source"],
             "link": df.iloc[i[0]]["link"],
             "similarity_score": round(i[1] * 100, 2)
