@@ -3,9 +3,7 @@ import logo from "./assets/logo.png";
 import {
   Home,
   Bookmark,
-  Heart,
-  MessageCircle,
-  MoreHorizontal,
+  Share2,
   ExternalLink,
   TrendingUp,
   Bot,
@@ -130,7 +128,7 @@ function LeftSidebar({ activeNav, setActiveNav }) {
             <button
               key={label}
               onClick={() => setActiveNav(label)}
-              className={`w-full flex items-center gap-3.5 px-2 xl:px-3 py-2.5 rounded-xl transition-all group text-left
+              className={`cursor-pointer w-full flex items-center gap-3.5 px-2 xl:px-3 py-2.5 rounded-xl transition-all group text-left
                 ${active
                   ? "bg-emerald-500/10 text-white"
                   : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"}`}
@@ -261,7 +259,6 @@ function NewsCard({
   setSavedArticles,
 }) 
 {
-  const [liked, setLiked] = useState(false);
   
   const bookmarked = savedArticles.some(
     (savedArticle) => savedArticle.title === article.title
@@ -279,13 +276,6 @@ function NewsCard({
     } else {
       setSavedArticles([...savedArticles, article]);
     }
-  };
-
-  // const [likeCount, setLikeCount] = useState(article.likes || 0);
-
-  const toggleLike = (e) => {
-    e.stopPropagation();
-    setLiked((prev) => !prev);
   };
 
   const sourceInitials = article.source
@@ -325,9 +315,7 @@ function NewsCard({
               </span>
               
             </div>
-            <button className="p-1 rounded-full hover:bg-white/[0.06] text-zinc-700 hover:text-zinc-300 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0">
-              <MoreHorizontal size={15} />
-            </button>
+            
           </div>
 
           {/* Title */}
@@ -352,33 +340,56 @@ function NewsCard({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-5">
+          <div className="flex items-center">
+            <div className="flex items-center gap-6">
 
-              {/* Comment */}
-              <button className="text-zinc-600 hover:text-sky-400 transition-colors">
-                <MessageCircle size={15} />
-              </button>
-
-              {/* Like */}
+              {/* Share */}
               <button
-                onClick={toggleLike}
-                className={`transition-colors ${
-                  liked
-                    ? "text-pink-400"
-                    : "text-zinc-600 hover:text-pink-400"
-                }`}
+                onClick={(e) => {
+                  e.stopPropagation();
+
+                  if (navigator.share) {
+                    navigator.share({
+                      title: article.title,
+                      url: article.link,
+                    });
+                  } else {
+                    navigator.clipboard.writeText(article.link);
+                    alert("Article link copied to clipboard!");
+                  }
+                }}
+                className="cursor-pointer relative group/share text-zinc-600 hover:text-sky-400 transition-colors"
               >
-                <Heart
-                  size={15}
-                  className={liked ? "fill-pink-400" : ""}
-                />
+                <Share2 size={15} />
+
+                <span
+                  className="
+                    absolute
+                    -top-10
+                    left-1/2
+                    -translate-x-1/2
+                    whitespace-nowrap
+                    rounded-md
+                    bg-zinc-700
+                    px-2
+                    py-1
+                    text-[11px]
+                    text-white
+                    opacity-0
+                    group-hover/share:opacity-100
+                    transition-opacity
+                    pointer-events-none
+                  "
+                >
+                  Share
+                </span>
+
               </button>
 
               {/* Bookmark */}
               <button
                 onClick={toggleBookmark}
-                className={`transition-colors ${
+                className={`cursor-pointer relative group/bookmark transition-colors ${
                   bookmarked
                     ? "text-violet-400"
                     : "text-zinc-600 hover:text-violet-400"
@@ -388,20 +399,77 @@ function NewsCard({
                   size={15}
                   className={bookmarked ? "fill-violet-400" : ""}
                 />
+
+                <span
+                  className="
+                    absolute
+                    -top-10
+                    left-1/2
+                    -translate-x-1/2
+                    whitespace-nowrap
+                    rounded-md
+                    bg-zinc-700
+                    px-2
+                    py-1
+                    text-[11px]
+                    text-white
+                    opacity-0
+                    group-hover/bookmark:opacity-100
+                    transition-opacity
+                    pointer-events-none
+                  "
+                >
+                  Bookmark
+                </span>
+
               </button>
 
-            </div>
+              {/* Source */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(article.link, "_blank");
+                }}
+                className="
+                  relative
+                  group/source
+                  cursor-pointer
+                  inline-flex
+                  items-center
+                  gap-1.5
+                  text-[12px]
+                  font-medium
+                  text-zinc-600
+                  hover:text-emerald-400
+                  transition-colors
+                "
+              >
+                <ExternalLink size={14} />
 
-            {/* Open Original Article */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                window.open(article.link, "_blank");
-              }}
-              className="text-zinc-600 hover:text-emerald-400 transition-colors p-1 rounded-full hover:bg-emerald-500/10"
-            >
-              <ExternalLink size={15} />
-            </button>
+                <span
+                  className="
+                    absolute
+                    -top-10
+                    left-1/2
+                    -translate-x-1/2
+                    whitespace-nowrap
+                    rounded-md
+                    bg-zinc-700
+                    px-2
+                    py-1
+                    text-[11px]
+                    text-white
+                    opacity-0
+                    group-hover/source:opacity-100
+                    transition-opacity
+                    pointer-events-none
+                  "
+                >
+                  Source
+                </span>
+
+              </button>
+            </div>            
           </div>
         </div>
       </div>
@@ -592,6 +660,7 @@ function MainFeed({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="
+                  cursor-text
                   w-64
                   bg-zinc-900/80
                   border
@@ -618,7 +687,7 @@ function MainFeed({
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`flex-shrink-0 px-3 pb-3 pt-1 text-[12px] font-bold border-b-2 transition-all
+                    className={`cursor-pointer flex-shrink-0 px-3 pb-3 pt-1 text-[12px] font-bold border-b-2 transition-all
                       ${activeTab === tab
                         ? "border-emerald-500 text-white"
                         : "border-transparent text-zinc-500 hover:text-zinc-300 hover:border-zinc-700"}`}
@@ -672,7 +741,7 @@ function MainFeed({
 
 function TrendingItem({ item }) {
   return (
-    <div className="px-4 py-2.5 hover:bg-white/[0.03] cursor-pointer transition-colors group">
+    <div className="px-4 py-2.5 hover:bg-white/[0.03] cursor-default transition-colors group">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-[11px] text-zinc-300 font-medium mb-1 truncate">{item.category}</p>
@@ -757,6 +826,7 @@ function RightSidebar({
               key={label}
               onClick={() => toggleFollow(label)}
               className={`
+                cursor-pointer
                 text-[11px]
                 font-semibold
                 px-2
@@ -783,7 +853,7 @@ function RightSidebar({
       {/* Footer */}
       <div className="px-1 pb-4">
         <p className="text-[11px] text-zinc-500 leading-relaxed">
-          Discover · Read · Stay relevant with the industry
+          Discover · Read · Stay relevant
         </p>
       </div>
     </aside>
@@ -823,7 +893,7 @@ function ArticleDetail({ article, onBack, setSelectedArticle }) {
       <div className="sticky top-0 z-20 bg-[#0a0a0f]/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
         <button
           onClick={onBack}
-          className="text-sm font-semibold text-emerald-400 hover:text-emerald-300"
+          className="cursor-pointer text-sm font-semibold text-emerald-400 hover:text-emerald-300"
         >
           ← Back
         </button>
@@ -833,7 +903,11 @@ function ArticleDetail({ article, onBack, setSelectedArticle }) {
       <div className="max-w-4xl px-6 py-6">
         <div className="flex items-center gap-4 mb-6">
 
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white font-black text-xl">
+          <div
+            className={`w-14 h-14 rounded-full bg-gradient-to-br ${getSourceGradient(
+              article.source
+            )} flex items-center justify-center text-white font-black text-xl`}
+          >
             {article.source?.charAt(0).toUpperCase()}
           </div>
 
@@ -894,6 +968,7 @@ function ArticleDetail({ article, onBack, setSelectedArticle }) {
             target="_blank"
             rel="noopener noreferrer"
             className="
+              cursor-pointer
               inline-flex
               items-center
               gap-2
